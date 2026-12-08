@@ -1,0 +1,11 @@
+{
+	"ap_coords": "(5.30,3.39,0.74)",
+	"band" : "2.4GHz",
+	"bandwidth": "20Mhz",
+	"channel" : "1",
+	"ap_model": "TP-Link_DE17",
+	"chip_name": "esp32",
+	"esp_idf_v" : "5.5.6",
+	"Protocol Used" : "https://github.com/espressif/esp-csi.git",
+	"Commit Number" : "8633d67152db2808f141cc1595970aa9cf406045"
+}

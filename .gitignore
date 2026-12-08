@@ -1,0 +1,11 @@
+# Variabili di ambiente
+venv/
+
+# Vscode
+.vscode/
+
+# Private folder
+temp/
+
+#dataset created
+dataset*
