@@ -118,11 +118,31 @@ def temporal(df):
         if len(amplitudes) < 2:
             continue
 
-        # Calculate the temporal population standard deviation
-        # and mean independently for each subcarrier.
-        # axis=0 operates across the temporal dimension.
-        temporal_std = np.nanstd(amplitudes, axis=0)
-        temporal_mean = np.nanmean(amplitudes, axis=0)
+        # Count the number of valid observations per subcarrier.
+        valid_amp_count = np.sum(
+            np.isfinite(amplitudes),
+            axis=0
+        )
+
+        # A mean requires at least one valid observation,
+        # while temporal dispersion requires at least two.
+        valid_mean = valid_amp_count >= 1
+        valid_std = valid_amp_count >= 2
+
+        # Initialize the output arrays with NaN.
+        temporal_mean = np.full(amplitudes.shape[1], np.nan)
+        temporal_std = np.full(amplitudes.shape[1], np.nan)
+
+        # Calculate statistics only for eligible subcarriers.
+        temporal_mean[valid_mean] = np.nanmean(
+            amplitudes[:, valid_mean],
+            axis=0
+        )
+
+        temporal_std[valid_std] = np.nanstd(
+            amplitudes[:, valid_std],
+            axis=0
+        )
 
         # Calculate the temporal coefficient of variation (CV)
         # independently for each subcarrier:
@@ -146,12 +166,26 @@ def temporal(df):
             for v in group["phase"]
         ])
 
-        # Calculate the temporal circular standard deviation
-        # of the phase independently for each subcarrier.
-        # Circular statistics account for angular periodicity
-        # but do not compensate for hardware phase offsets.
-        temporal_phase_std = circstd(
-            phases,
+        # Count valid phase observations per subcarrier.
+        valid_phase_count = np.sum(
+            np.isfinite(phases),
+            axis=0
+        )
+
+        # Require at least two valid observations to characterize
+        # temporal phase dispersion.
+        valid_phase = valid_phase_count >= 2
+
+        # Preserve the original subcarrier alignment.
+        temporal_phase_std = np.full(
+            phases.shape[1],
+            np.nan
+        )
+
+        # Calculate circular standard deviation only for
+        # subcarriers containing sufficient valid observations.
+        temporal_phase_std[valid_phase] = circstd(
+            phases[:, valid_phase],
             high=np.pi,
             low=-np.pi,
             axis=0,
